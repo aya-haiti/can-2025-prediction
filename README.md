@@ -1,28 +1,37 @@
 # CAN 2025 Winner Prediction
 
-Machine Learning project for predicting the winner of the 2025 Africa Cup of Nations using historical football data.
+End-to-end Machine Learning project for predicting the winner of the 2025 Africa Cup of Nations using historical football data and Monte Carlo simulation.
 
 ## Project Overview
 
-This project implements a complete machine learning pipeline including:
-- Data preprocessing and cleaning
-- Multi-source data fusion
-- Feature engineering
-- Random Forest classification
-- Monte Carlo tournament simulation
+The project follows a complete ML pipeline:
 
-## Dataset
+1. Data preprocessing and cleaning
+2. Multi-source data fusion
+3. Feature engineering
+4. Random Forest model training
+5. Hyperparameter tuning
+6. Tournament simulation
+7. Winner probability estimation
 
-- 5 data sources
-- 8,297 cleaned historical matches
+## Data
+
+The pipeline combines 5 data sources, including:
+
+- African international matches
+- CAN historical data
 - FIFA rankings
 - Team statistics
-- CAN history
 - Championship records
 
-## Features
+Final cleaned dataset:
+- 8,297 matches
+- 20 engineered features
 
-20 engineered features, including:
+## Feature Engineering
+
+Examples of engineered features:
+
 - FIFA ranking differential
 - Recent team performance
 - CAN win rate
@@ -35,21 +44,32 @@ This project implements a complete machine learning pipeline including:
 
 - Random Forest Classifier
 - Hyperparameter tuning
-- Monte Carlo simulation with 1,000 tournament runs
+- Minimal overfitting
+- 1,000 Monte Carlo tournament simulations
 
-## Results
+## Predicted Top Teams
 
-Top predicted teams:
-- Egypt: 20%
-- Ivory Coast: 16%
-- Nigeria: 13%
-- Algeria: 13%
-- Morocco: 13%
+| Team | Probability |
+|---|---:|
+| Egypt | 20% |
+| Ivory Coast | 16% |
+| Nigeria | 13% |
+| Algeria | 13% |
+| Morocco | 13% |
 
 ## Tech Stack
 
 Python • Pandas • NumPy • scikit-learn • Random Forest • Matplotlib • Seaborn
 
+## Notebook
+
+Main notebook:
+
+`CAN_2025_FINAL_Restructure.ipynb`
+
 ## Authors
 
-Aya Haiti and project teammates
+Aya Haiti  
+Hasnae Elballaoui  
+Mohammed Oulhadej  
+Salma Nechda
