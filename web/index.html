@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAN 2025 · Prédiction ML</title>
+  <meta name="description" content="Projet de Machine Learning : prédire la CAN 2025 avec un Random Forest et une simulation Monte Carlo — résultats, limites et comparaison avec la réalité." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="ball">⚽</span> CAN 2025 <span class="muted">· ML</span></a>
+      <nav class="links">
+        <a href="#bracket">Tableau</a>
+        <a href="#montecarlo">Monte Carlo</a>
+        <a href="#model">Modèle</a>
+        <a href="#analyse">Analyse</a>
+        <a class="gh" href="https://github.com/aya-haiti/can-2025-prediction" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Projet Machine Learning · Coupe d'Afrique des Nations 2025</p>
+        <h1>Qui gagnera la <span class="grad">CAN 2025</span> ?</h1>
+        <p class="lead">Un Random Forest entraîné sur 8 297 matchs africains, puis 1 000 tournois simulés sur le tableau officiel des 1/8. Ce site présente les résultats <strong>tels qu'ils sont</strong> — y compris leurs limites, et ce qui s'est réellement passé.</p>
+        <div class="stats" id="hero-stats"></div>
+        <div class="callout warn">
+          <strong>À lire avant d'interpréter les chiffres.</strong>
+          Le modèle ne fait que 2,7 points de mieux qu'une règle naïve (« l'équipe 1 gagne toujours »), et la simulation Monte Carlo contient des erreurs de conception qui rendent ses pourcentages trompeurs.
+          <a href="#analyse">Voir l'analyse des incohérences →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="bracket" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Tableau final simulé</h2>
+            <p class="sub">Simulation unique (seed = 42), telle qu'exécutée par le notebook. Cliquez sur un match pour le détail.</p>
+          </div>
+          <div class="seg" role="tablist" aria-label="Affichage">
+            <button class="active" data-view="model" role="tab">Prédiction du modèle</button>
+            <button data-view="actual" role="tab">Comparer avec la réalité</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot model"></i> Vainqueur choisi par le modèle</span>
+          <span><i class="dot draw"></i> Nul prédit → vainqueur tiré à pile ou face</span>
+          <span class="only-actual"><i class="dot ok"></i> Conforme à la réalité</span>
+          <span class="only-actual"><i class="dot ko"></i> Différent de la réalité</span>
+        </div>
+        <div class="bracket" id="bracket-grid"></div>
+        <div class="detail" id="match-detail" aria-live="polite"></div>
+        <div class="scorecard" id="scorecard"></div>
+        <p class="note">Les scores affichés par le notebook (ex. « Sénégal 7-5 Soudan ») sont tirés au hasard indépendamment du modèle et parfois contradictoires avec le vainqueur ; ils sont volontairement masqués ici.</p>
+      </div>
+    </section>
+
+    <section id="montecarlo" class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Monte Carlo — 1 000 tournois</h2>
+            <p class="sub">Sortie brute du notebook (10 premières équipes). <strong>Ce ne sont pas des probabilités fiables</strong> : voir pourquoi ci-dessous.</p>
+          </div>
+          <div class="seg" id="mc-tabs" role="tablist">
+            <button class="active" data-k="champion">Champion</button>
+            <button data-k="finalist">Finaliste</button>
+            <button data-k="third">3ᵉ place</button>
+          </div>
+        </div>
+        <div class="bars" id="mc-bars"></div>
+        <div class="callout info" id="mc-flag"></div>
+      </div>
+    </section>
+
+    <section id="model" class="section">
+      <div class="wrap">
+        <h2>Performance du modèle</h2>
+        <p class="sub">Évaluation sur le jeu de test (815 matchs jamais vus pendant l'entraînement).</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Précision vs règle naïve</h3>
+            <div id="baseline"></div>
+            <p class="small">La règle naïve prédit toujours la classe majoritaire « victoire équipe 1 » (49,9 % des matchs de test).</p>
+          </div>
+          <div class="card">
+            <h3>Matrice de confusion</h3>
+            <div id="confusion"></div>
+            <p class="small">Lignes : résultat réel · Colonnes : prédiction. Survolez une case.</p>
+          </div>
+          <div class="card">
+            <h3>Métriques par classe</h3>
+            <div id="classes"></div>
+          </div>
+          <div class="card">
+            <h3>Confiance des prédictions</h3>
+            <div id="confidence"></div>
+          </div>
+          <div class="card span-2">
+            <h3>Variables les plus importantes</h3>
+            <ol class="features" id="features"></ol>
+            <details>
+              <summary>Voir le graphique original du notebook</summary>
+              <img src="assets/cell10_1.png" alt="Graphiques d'évaluation du modèle générés par le notebook" loading="lazy" />
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="analyse" class="section alt">
+      <div class="wrap">
+        <h2>Analyse des incohérences</h2>
+        <p class="sub">Pourquoi le notebook annonce « Égypte : 36,8 % champion, 0 % finaliste, 37,7 % 3ᵉ ».</p>
+        <div class="issues">
+          <article class="issue">
+            <span class="tag">Cause principale</span>
+            <h3>1. Le modèle est déterministe, pas probabiliste</h3>
+            <p>La simulation utilise <code>model.predict()</code> (la classe la plus probable) au lieu de tirer le résultat selon <code>predict_proba()</code>. Pour une même affiche, le modèle donne donc <em>toujours</em> le même vainqueur. Le seul hasard du « Monte Carlo » vient du pile ou face appliqué quand le modèle prédit un nul.</p>
+          </article>
+          <article class="issue">
+            <h3>2. « 0 % finaliste » mais « 37,7 % 3ᵉ »</h3>
+            <p>Conséquence directe : l'Égypte bat de façon déterministe tous ses adversaires possibles en finale et au match pour la 3ᵉ place. Elle ne peut donc jamais perdre une finale (0 % finaliste) et gagne toujours la petite finale quand elle perd sa demie. Les pourcentages mesurent l'enchaînement des pile ou face, pas la force des équipes.</p>
+          </article>
+          <article class="issue">
+            <h3>3. Le résumé mélange deux simulations</h3>
+            <p>Le récapitulatif « Simulation unique : 3ᵉ Égypte, 4ᵉ Nigeria » ne correspond pas au tableau affiché (3ᵉ Sénégal, 4ᵉ Maroc). La boucle Monte Carlo réutilise les variables <code>third</code> et <code>fourth</code> et écrase le résultat de la simulation unique par celui du dernier tournoi simulé.</p>
+          </article>
+          <article class="issue">
+            <h3>4. Scores incohérents avec le vainqueur</h3>
+            <p>Lors d'un nul transformé en tirs au but, le score est généré comme une victoire et réordonné vainqueur en premier mais affiché dans l'ordre des équipes : on lit « Mali 3-1 Sénégal → Sénégal (tirs au but) ». Les scores n'apportent aucune information du modèle.</p>
+          </article>
+          <article class="issue">
+            <h3>5. Un modèle à peine meilleur que le hasard informé</h3>
+            <p>52,6 % de précision contre 49,9 % pour « l'équipe 1 gagne toujours ». 77,7 % des prédictions ont une confiance inférieure à 50 % et la classe « nul » n'est correctement identifiée que 31 % du temps. Le README annonce par ailleurs d'autres pourcentages (Égypte 20 %, Côte d'Ivoire 16 %) qui ne correspondent pas à la dernière exécution du notebook.</p>
+          </article>
+          <article class="issue fix">
+            <span class="tag ok">Correctif proposé</span>
+            <h3>Comment rendre la simulation valide</h3>
+            <ul>
+              <li>Tirer chaque résultat avec <code>np.random.choice(classes, p=predict_proba(X))</code>, et départager un nul à élimination directe par une seconde loterie pondérée.</li>
+              <li>Utiliser un générateur local (<code>np.random.default_rng(seed)</code>) au lieu de re-seeder le générateur global.</li>
+              <li>Renommer les variables de la boucle Monte Carlo pour ne pas écraser la simulation unique.</li>
+              <li>Ne générer un score qu'à partir du résultat final (nul → tirs au but affichés comme tels).</li>
+              <li>Publier les 16 équipes, et des intervalles de confiance sur les fréquences.</li>
+            </ul>
+            <p class="small">Le détail technique est dans <a href="https://github.com/aya-haiti/can-2025-prediction/blob/main/ANALYSIS.md" target="_blank" rel="noopener">ANALYSIS.md</a>. Ré-exécuter le notebook nécessite les jeux de données Kaggle d'origine, qui ne sont pas dans le dépôt.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Pipeline</h2>
+        <ol class="pipeline">
+          <li><b>Nettoyage</b><span>5 sources : matchs africains 2010-2024, matchs CAN, classement FIFA, stats d'équipes, palmarès</span></li>
+          <li><b>Fusion & features</b><span>20 variables : forme récente, écart FIFA, confrontations directes, repos, titres…</span></li>
+          <li><b>Split</b><span>6 139 train · 1 343 validation · 815 test</span></li>
+          <li><b>Random Forest</b><span>Régularisation forte + Grid Search (81 combinaisons, CV 3 plis)</span></li>
+          <li><b>Simulation</b><span>Tableau officiel des 1/8, 1 000 tournois</span></li>
+        </ol>
+        <div class="sources">
+          <h3>Sources des résultats réels</h3>
+          <ul id="sources"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>Aya Haiti · Projet académique de Machine Learning</span>
+      <a href="https://github.com/aya-haiti/can-2025-prediction" target="_blank" rel="noopener">Code source ↗</a>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

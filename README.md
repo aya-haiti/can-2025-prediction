@@ -49,13 +49,14 @@ Examples of engineered features:
 
 ## Predicted Top Teams
 
-| Team | Probability |
-|---|---:|
-| Egypt | 20% |
-| Ivory Coast | 16% |
-| Nigeria | 13% |
-| Algeria | 13% |
-| Morocco | 13% |
+> **Note:** the probabilities previously listed here did not match the notebook's last run, and the
+> notebook's Monte Carlo simulation is deterministic (see [ANALYSIS.md](ANALYSIS.md)). Its percentages
+> should not be read as reliable probabilities.
+
+Raw output of the last run (1 000 simulations, top 3): Égypte 36.8 %, Algérie 12.8 %, Sénégal 12.6 %.
+
+**Interactive report:** see the `web/` folder (deployed on Vercel) — bracket, model metrics, limitations,
+and comparison with the real tournament.
 
 ## Tech Stack
 
