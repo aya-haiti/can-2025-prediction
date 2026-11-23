@@ -23,10 +23,18 @@ window.CAN = {
     confidence: { mean: 0.446, lowShare: 0.777, lowCount: 633, highShare: 0.010, highCount: 8 },
     // Ranking read from the notebook's "Top 10 Features" chart (order only)
     topFeatures: [
-      "form_momentum_diff", "fifa_rank_diff", "team1_last5_goal_diff", "team2_last5_goal_diff",
-      "team1_last5_points", "team2_last5_points", "can_performance_diff",
-      "days_since_last_match_team2", "days_since_last_match_team1", "team2_can_win_rate"
-    ]
+      ["form_momentum_diff", "Écart de forme : différence de buts sur les 5 derniers matchs (équipe 1 − équipe 2)"],
+      ["fifa_rank_diff", "Écart au classement FIFA"],
+      ["team1_last5_goal_diff", "Différence de buts de l'équipe 1 sur ses 5 derniers matchs"],
+      ["team2_last5_goal_diff", "Différence de buts de l'équipe 2 sur ses 5 derniers matchs"],
+      ["team1_last5_points", "Points pris par l'équipe 1 sur ses 5 derniers matchs"],
+      ["team2_last5_points", "Points pris par l'équipe 2 sur ses 5 derniers matchs"],
+      ["can_performance_diff", "Écart de taux de victoire historique en CAN"],
+      ["days_since_last_match_team2", "Jours de repos de l'équipe 2"],
+      ["days_since_last_match_team1", "Jours de repos de l'équipe 1"],
+      ["team2_can_win_rate", "Taux de victoire historique en CAN de l'équipe 2"]
+    ],
+    allFeatures: 20
   },
 
   // Single simulation (seed = 42) exactly as printed by the notebook.

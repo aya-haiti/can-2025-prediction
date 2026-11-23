@@ -218,3 +218,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+can_sim/__pycache__/
+tests/__pycache__/

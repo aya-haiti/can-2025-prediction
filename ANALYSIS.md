@@ -92,3 +92,23 @@ notebook cannot be re-run from the repo alone. Add the data (or a download scrip
 - 5/5 round-of-16 matches the model decided outright were correct (all favourites vs. weaker opponents).
 - 6/8 coin-flip matches happened to match reality — luck, not model skill.
 - The simulated semi-final Algérie–Maroc, 3rd-place match and final Égypte–Algérie never took place.
+
+## Corrected implementation
+
+`can_sim/simulation.py` implements the fixes above (sampling from `predict_proba`, weighted
+shoot-outs, independent random streams, separate Monte Carlo accumulators, Wilson 95 % intervals),
+with `tests/test_simulation.py` (6 tests). To re-run it in the notebook, wrap the trained model:
+
+```python
+from can_sim.simulation import monte_carlo
+
+def match_proba(t1, t2):
+    X = pd.DataFrame([calculate_features_advanced(t1, t2, match_date, "knockout")], columns=feature_names)
+    p = model.predict_proba(scaler.transform(X))[0]
+    return dict(zip(label_encoder.classes_, p))   # {"D": .., "L": .., "W": ..}
+
+results = monte_carlo(match_proba, n=1000, seed=2025)
+```
+
+The corrected percentages are not published yet: they require the trained model and the original
+datasets, which are not in this repository.
